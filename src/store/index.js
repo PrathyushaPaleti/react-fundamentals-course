@@ -3,7 +3,7 @@ import userSlice from "./slices/userSlice";
 import coursesSlice from "./slices/coursesSlice";
 import authorsSlice from "./slices/authorsSlice";
 
-const store = configureStore({
+export const store = configureStore({
   reducer: {
     user: userSlice,
     courses: coursesSlice,

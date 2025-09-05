@@ -36,19 +36,30 @@
 //   ** CourseCard should display created date in the correct format.
 import React from "react";
 import { Link } from "react-router-dom";
-import { getCourseDuration, formatCreationDate } from "../../../../helpers";
-import deleteIcon from "../../../../assets/deleteButtonIcon.svg";
-import editIcon from "../../../../assets/editButtonIcon.svg";
+import { useDispatch, useSelector } from "react-redux"; // Redux Dispatch and Selector
+import { getCourseDuration, formatCreationDate } from "../../../../helpers"; // Helpers
+import deleteIcon from "../../../../assets/deleteButtonIcon.svg"; // Delete button icon
+import editIcon from "../../../../assets/editButtonIcon.svg"; // Update button icon
 import styles from "./styles.module.css";
-import { Button } from "../../../../common/Button";
+import { Button } from "../../../../common/Button"; // Reusable button component
+import { deleteCourse } from "../../../../store/slices/coursesSlice"; // Redux delete action
+import { getAuthorsSelector } from "../../../../store/selectors"; // Redux authors selector
 
-export const CourseCard = ({ course, authorsList }) => {
+export const CourseCard = ({ course }) => {
+  const dispatch = useDispatch(); // Redux Dispatch to handle state updates
+  const authorsList = useSelector(getAuthorsSelector); // Fetch authors list from Redux store
+
   // Helper function to retrieve author names based on their IDs
   const getAuthorNames = (authorIds) => {
     return authorIds
       .map((id) => authorsList.find((auth) => auth.id === id)?.name)
       .filter(Boolean)
       .join(", "); // Join author names with a comma
+  };
+
+  // Handle deleting a course
+  const handleDeleteCourse = () => {
+    dispatch(deleteCourse(course.id)); // Dispatch action to remove course by ID
   };
 
   return (
@@ -63,7 +74,7 @@ export const CourseCard = ({ course, authorsList }) => {
       <div className={styles.cardDetails}>
         <p>
           <b>Authors: </b>
-          {getAuthorNames(course.authors)}
+          {getAuthorNames(course.authors)} {/* Display authors using helper */}
         </p>
         <p>
           <b>Duration: </b>
@@ -86,10 +97,8 @@ export const CourseCard = ({ course, authorsList }) => {
 
           {/* Delete Button */}
           <Button
-            buttonText={<img src={deleteIcon} alt="Delete Icon" />}
-            handleClick={() =>
-              console.log(`Deleted course with ID: ${course.id}`)
-            } // Add a proper delete handler later
+            buttonText={<img src={deleteIcon} alt="Delete Icon" />} // Button with delete icon
+            handleClick={handleDeleteCourse} // Call handleDeleteCourse on click
             data-testid="deleteCourse"
           />
 
@@ -99,7 +108,7 @@ export const CourseCard = ({ course, authorsList }) => {
             className={styles.updateButton}
           >
             <Button
-              buttonText={<img src={editIcon} alt="Edit Icon" />}
+              buttonText={<img src={editIcon} alt="Edit Icon" />} // Button with edit icon
               data-testid="updateCourse"
             />
           </Link>
@@ -108,3 +117,5 @@ export const CourseCard = ({ course, authorsList }) => {
     </div>
   );
 };
+
+export default CourseCard;

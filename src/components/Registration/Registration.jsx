@@ -11,13 +11,14 @@
 // // ** TASK DESCRIPTION ** - https://ebook.learn.epam.com/react-fundamentals/docs/module-2/home-task/components#registration-new-component
 //
 import React, { useState } from "react";
-import { Link, redirect } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styles from "./styles.module.css";
 import { Input, Button } from "../../common";
 import { createUser } from "../../services";
 
 export const Registration = () => {
   // write your code here
+  const navigate = useNavigate();
   // Define form data state and errors state
   const [formData, setFormData] = useState({
     name: "",
@@ -93,7 +94,7 @@ export const Registration = () => {
       console.log("result", result);
       if (result) {
         // Redirect to the Login page upon successful registration
-        redirect("/login");
+        navigate("/login");
       } else {
         // Handle errors returned by the API
         setErrorMessage(

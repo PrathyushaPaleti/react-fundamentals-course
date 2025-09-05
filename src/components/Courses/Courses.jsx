@@ -34,19 +34,33 @@ import { Input, Button } from "../../common"; // Assuming these are reusable com
 import { Link, Navigate } from "react-router-dom"; // For navigation and redirectionimport { useNavigate } from "react-router-dom"; // Import navigate
 import { CourseInfo } from "../CourseInfo";
 import { CourseForm } from "../CourseForm";
+import { useSelector } from "react-redux";
+import {
+  getCoursesSelector,
+  getAuthorsSelector,
+  getUserTokenSelector,
+} from "../../store/selectors";
 
-export const Courses = ({ coursesList, authorsList }) => {
-  // Replace selectedCourseId state with navigation
+export const Courses = () => {
+  // State for showing course details and edit form
   const [showCourseInfo, handleShowCourseInfo] = useState(false);
   const [courseDetail, handleCourseDetail] = useState({});
   const [courseAuthors, handleCourseAuthors] = useState({});
   const [editCourseInfo, handleEditCourseInfo] = useState(false);
 
-  const token = localStorage.getItem("token");
+  // Fetch courses and authors from Redux store
+  const coursesList = useSelector(getCoursesSelector); // Get courses from Redux store
+  const authorsList = useSelector(getAuthorsSelector); // Get authors from Redux store
+  const userToken = useSelector(getUserTokenSelector); // Get user token from Redux store
 
-  // Redirect to login if no token exists
-  if (!token) {
+  // Redirect user to login if token doesn't exist
+  if (!userToken) {
     return <Navigate to="/login" />;
+  }
+
+  // Handle loading state for first render
+  if (!coursesList) {
+    return <p>Loading courses...</p>;
   }
 
   return (
@@ -97,7 +111,7 @@ export const Courses = ({ coursesList, authorsList }) => {
           </div>
         </>
       ) : (
-        // Handle case when no courses are available
+        // Handle case when no courses are available AFTER loading
         <p>No courses available.</p>
       )}
     </>

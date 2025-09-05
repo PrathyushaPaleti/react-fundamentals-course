@@ -45,126 +45,188 @@
 // //   **  CourseForm 'Create author' button click should call dispatch.
 // //   **  CourseForm 'Add author' button click should add an author to the course authors list.
 // //   **  CourseForm 'Delete author' button click should delete an author from the course list.
-
-import { useState } from "react";
-import { getCourseDuration } from "../../helpers";
+import React, { useState } from "react";
+import { useSelector, useDispatch } from "react-redux"; // Import useSelector and useDispatch from redux
+import { useNavigate } from "react-router-dom"; // For navigation
+import { Input, Button } from "../../common"; // Reuse Input and Button components
+import { getAuthorsSelector } from "../../store/selectors"; // Selector for authorsList
+import { saveCourse } from "../../store/slices/coursesSlice"; // Action to save a new course
+import { saveAuthor } from "../../store/slices/authorsSlice"; // Action to save a new author
+import { AuthorItem } from "./components"; // Components used within CourseForm
+import { getCourseDuration } from "../../helpers"; // Utility to format duration
 import styles from "./styles.module.css";
-import { Input, Button } from "../../common";
-import { useNavigate } from "react-router-dom";
-import { CreateAuthor, AuthorItem } from "./components";
 
-export const CourseForm = ({
-  authorsList,
-  createCourse,
-  createAuthor,
-  handleEditCourseInfo,
-}) => {
-  //write your code here
+export const CourseForm = () => {
+  const dispatch = useDispatch(); // Dispatch Redux actions
+  const navigate = useNavigate(); // Navigate to different routes
 
+  // Form state for course fields
   const [title, setTitle] = useState("");
-  const [description, setDesc] = useState("");
+  const [description, setDescription] = useState("");
   const [duration, setDuration] = useState("");
-  const navigate = useNavigate();
-  const createNewCourse = async (e) => {
-    const body = {
-      title: title,
-      description: description,
-      duration: duration,
-      authors: [],
-    };
-    const res = await fetch("http://localhost:4000/courses/add", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        Authorization: localStorage.getItem("token"),
-      },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (data.successful) {
-      navigate("/courses");
+  const [courseAuthors, setCourseAuthors] = useState([]); // List of authors for the course
+  const [newAuthorName, setNewAuthorName] = useState(""); // New author name for CreateAuthor
+
+  // Fetch authorsList from Redux store using selector
+  const authorsList = useSelector(getAuthorsSelector);
+
+  // Save a new course to the Redux store
+  const handleCreateCourse = () => {
+    if (!title || !description || !duration || courseAuthors.length === 0) {
+      alert(
+        "All fields are required and at least one author must be selected."
+      );
+      return;
     }
+
+    const newCourse = {
+      id: Date.now().toString(), // Use a unique ID for the new course
+      title,
+      description,
+      duration: parseInt(duration, 10),
+      authors: courseAuthors,
+      creationDate: new Date().toLocaleDateString(), // Use the current date
+    };
+
+    // Dispatch action to save the course
+    dispatch(saveCourse(newCourse));
+
+    // Redirect to the courses page
+    navigate("/courses");
+  };
+
+  // Add a new author to the Redux store
+  const handleCreateAuthor = () => {
+    if (!newAuthorName.trim()) {
+      alert("Author name cannot be empty.");
+      return;
+    }
+
+    const newAuthor = {
+      id: Date.now().toString(), // Use a unique ID for the new author
+      name: newAuthorName.trim(),
+    };
+
+    // Dispatch action to save the author
+    dispatch(saveAuthor(newAuthor));
+    setNewAuthorName(""); // Clear the input field
+  };
+
+  // Handle adding an author to the course
+  const handleAddCourseAuthor = (authorId) => {
+    if (!courseAuthors.includes(authorId)) {
+      setCourseAuthors([...courseAuthors, authorId]);
+    }
+  };
+
+  // Handle removing an author from the course
+  const handleRemoveCourseAuthor = (authorId) => {
+    setCourseAuthors(courseAuthors.filter((id) => id !== authorId));
   };
 
   return (
     <div className={styles.container}>
-      <h2>Course edit or Create page</h2>
-
+      <h2>Course Create Page</h2>
       <form className={styles.form}>
+        {/* Title Input */}
         <Input
           labelText="Title"
-          placeholderText="Input Text"
+          placeholderText="Enter the title"
           data-testid="titleInput"
           value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-          }}
+          onChange={(e) => setTitle(e.target.value)}
         />
+
+        {/* Description Input */}
         <label>
           Description
           <textarea
             className={styles.description}
             data-testid="descriptionTextArea"
             value={description}
-            onChange={(e) => {
-              setDesc(e.target.value);
-            }}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </label>
+
         <div className={styles.infoWrapper}>
           <div>
+            {/* Duration Input */}
             <div className={styles.duration}>
               <Input
                 labelText="Duration"
-                placeholderText="Input Text"
+                placeholderText="Enter the duration in minutes"
                 data-testid="durationInput"
+                type="number"
                 value={duration}
-                onChange={(e) => {
-                  setDuration(e.target.value);
-                }}
+                onChange={(e) => setDuration(e.target.value)}
               />
-              <p>{getCourseDuration(duration)}</p>
+              <p>Duration: {getCourseDuration(duration)}</p>
             </div>
+
+            {/* Authors Section */}
             <h2>Authors</h2>
-            {/*// use CreateAuthor component*/}
-            <CreateAuthor />
+            <div className={styles.createAuthor}>
+              <Input
+                placeholderText="Author Name"
+                value={newAuthorName}
+                onChange={(e) => setNewAuthorName(e.target.value)}
+              />
+              <Button
+                buttonText="Add Author"
+                handleClick={handleCreateAuthor}
+              />
+            </div>
+
+            {/* Display List of All Available Authors */}
             <div className={styles.authorsContainer}>
-              <h3>Authors List</h3>
-              {
-                /*// use 'map' to display all available autors. Reuse 'AuthorItem'
-                  component for each author*/
-                authorsList.map((author) => (
-                  <AuthorItem key={author.id} authorName={author.name} />
-                ))
-              }
+              <h3>Available Authors</h3>
+              {authorsList.map((author) => (
+                <AuthorItem
+                  key={author.id}
+                  authorName={author.name}
+                  handleClick={() => handleAddCourseAuthor(author.id)}
+                />
+              ))}
             </div>
           </div>
+
+          {/* Display Course Authors */}
           <div className={styles.courseAuthorsContainer}>
-            <h2>Course authors</h2>
-            {/*// use 'map' to display course autors. Reuse 'AuthorItem' component
-            for each author*/}
-            AuthorItem
-            <p className={styles.notification}>List is empty</p>
-            {/*// display this
-            paragraph if there are no authors in the course*/}
+            <h2>Course Authors</h2>
+            {courseAuthors.length > 0 ? (
+              courseAuthors.map((authorId) => {
+                const author = authorsList.find(
+                  (author) => author.id === authorId
+                );
+                return (
+                  <AuthorItem
+                    key={author.id}
+                    authorName={author.name}
+                    handleClick={() => handleRemoveCourseAuthor(author.id)}
+                  />
+                );
+              })
+            ) : (
+              <p className={styles.notification}>List is empty</p>
+            )}
           </div>
         </div>
       </form>
+
+      {/* Buttons Section */}
       <div className={styles.buttonsContainer}>
-        {/*reuse Button component for 'CREATE/UPDATE COURSE' button with reuse
-        Button component for 'CANCEL' button with*/}
         <Button
           buttonText="Cancel"
-          handleClick={() => {
-            navigate("/courses");
-          }}
+          handleClick={() => navigate("/courses")} // Navigate back to courses page
         />
         <Button
           buttonText="CREATE COURSE"
           data-testid="createCourseButton"
-          handleClick={createNewCourse}
+          handleClick={handleCreateCourse} // Save the course
         />
       </div>
     </div>
   );
 };
+
+export default CourseForm;

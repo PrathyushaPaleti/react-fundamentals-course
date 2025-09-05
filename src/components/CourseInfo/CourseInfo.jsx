@@ -26,10 +26,15 @@ import React from "react";
 import { formatCreationDate, getCourseDuration } from "../../helpers";
 import styles from "./styles.module.css";
 import { Link, useParams } from "react-router-dom";
+import { getCoursesSelector, getAuthorsSelector } from "../../store/selectors";
+import { useSelector } from "react-redux";
 
-export const CourseInfo = ({ coursesList, authorsList }) => {
+export const CourseInfo = () => {
   // Get courseId from the URL using useParams
   const { courseId } = useParams();
+
+  const coursesList = useSelector(getCoursesSelector);
+  const authorsList = useSelector(getAuthorsSelector);
 
   if (!Array.isArray(coursesList) || !Array.isArray(authorsList)) {
     console.error("coursesList or authorsList is not valid!", {

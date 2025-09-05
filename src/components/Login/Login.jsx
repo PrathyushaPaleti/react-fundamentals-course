@@ -22,7 +22,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom"; // React Router for navigation
 import styles from "./styles.module.css";
 import { Input, Button } from "../../common";
-import { login } from "../../services";
+import { getUserThunk } from "../../store/thunks/userThunk";
+import { useDispatch } from "react-redux"; // Redux Dispatch
 
 export const Login = () => {
   // State for form fields
@@ -35,6 +36,7 @@ export const Login = () => {
   const [errorMessage, setErrorMessage] = useState(null); // API error message
 
   const navigate = useNavigate(); // Navigation handler
+  const dispatch = useDispatch(); // Redux dispatcher
 
   // Check if token exists and redirect to Courses page automatically
   useEffect(() => {
@@ -84,34 +86,18 @@ export const Login = () => {
       return;
     }
 
-    const credentials = {
-      email: formData.email.trim(),
-      password: formData.password.trim(),
-    };
-
     try {
-      const data = await login({
-        email: credentials.email,
-        password: credentials.password,
-      });
-      if (data) {
-        // Save token to localStorage
-        const fullToken = data.result; // The entire token from the result
-        const token = fullToken.split(" ")[1]; // Removes the 'Bearer' prefix
-        localStorage.setItem("token", token);
-        localStorage.setItem("userName", data.user.name);
-        // Redirect to Courses page
-        navigate("/courses");
-      } else {
-        setErrorMessage(
-          data.message || "Login failed. Please check your credentials."
-        );
-      }
+      const credentials = {
+        email: formData.email.trim(),
+        password: formData.password.trim(),
+      };
+      // Dispatch the getUserThunk to save user data to Redux store
+      await dispatch(getUserThunk(credentials));
+
+      // Redirect to Courses page on successful login
+      navigate("/courses");
     } catch (error) {
-      setErrorMessage(
-        "An error occurred during login. Please try again later."
-      );
-      console.error("Login error:", error);
+      setErrorMessage(error.message || "Login failed. Please try again later.");
     }
   };
 
@@ -160,19 +146,3 @@ export const Login = () => {
 };
 
 export default Login;
-
-//   return (
-//     <div className={styles.container}>
-//       <h1>Login</h1>
-//       <div className={styles.formContainer}>
-//         <form onSubmit={handleSubmit}>
-//           // reuse Input component for email field // reuse Input component for
-//           password field // reuse Button component for 'Login' button
-//         </form>
-//         <p>
-//           If you don't have an account you may&nbsp; // use <Link /> component
-//           for navigation to Registration page
-//         </p>
-//       </div>
-//     </div>
-//   );

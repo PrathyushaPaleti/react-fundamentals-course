@@ -6,8 +6,9 @@ export const authorsSlice = createSlice({
   name: "authors",
   initialState,
   reducers: {
-    // setAuthors:
-    // saveAuthor:
+    setAuthors: (state, action) => {
+      return action.payload; // Replace the state with the new authors list
+    },
   },
 });
 

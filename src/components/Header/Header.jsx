@@ -1,9 +1,3 @@
-import React from "react";
-import { Logo } from "./components/Logo/Logo";
-import { Button } from "../../common/Button/Button";
-import { useNavigate, useLocation } from "react-router-dom";
-import styles from "./styles.module.css";
-
 // Module 1:
 // * add Logo and Button components
 // * add Header component to the App component
@@ -32,16 +26,28 @@ import styles from "./styles.module.css";
 // Module 5:
 // *proposed cases for unit tests:
 //   ** Header should have logo and user's name.
+import React from "react";
+import { Logo } from "./components/Logo/Logo";
+import { Button } from "../../common/Button/Button";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
+import styles from "./styles.module.css";
+import { removeUserData } from "../../store/slices/userSlice";
+import {
+  getUserNameSelector,
+  getUserTokenSelector,
+} from "../../store/selectors";
 
 export const Header = () => {
-  // write your code here
   const navigate = useNavigate(); // For navigation
-  const location = useLocation();
-
-  const token = localStorage.getItem("token");
-  const userName = localStorage.getItem("userName");
-
+  const location = useLocation(); // To determine the current route
+  const dispatch = useDispatch();
+  const userName = useSelector(getUserNameSelector);
+  const token = useSelector(getUserTokenSelector);
+  // write your code here
+  //const { name: userName, token } = useSelector((state) => state.user);
   const handleLogout = () => {
+    dispatch(removeUserData());
     // Remove the token and user info from localStorage
     localStorage.removeItem("token");
     localStorage.removeItem("userName");

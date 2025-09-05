@@ -1,12 +1,3 @@
-import React, { useEffect } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import styles from "./App.module.css";
-import { Header, Courses, CourseInfo } from "./components";
-import { mockedCoursesList, mockedAuthorsList } from "./constants";
-import { Registration } from "./components/Registration/Registration";
-import { Login } from "./components/Login/Login";
-import { CourseForm } from "./components/CourseForm";
-
 // Module 1:
 // * use mockedAuthorsList and mockedCoursesList mocked data
 // * add next components to the App component: Header, Courses and CourseInfo
@@ -35,52 +26,54 @@ import { CourseForm } from "./components/CourseForm";
 // * wrap 'CourseForm' in the 'PrivateRoute' component
 // * get authorized user info by 'user/me' GET request if 'localStorage' contains token
 
+import React, { useEffect, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import styles from "./App.module.css";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { Header, Courses, CourseInfo } from "./components";
+import { Registration } from "./components/Registration/Registration";
+import { Login } from "./components/Login/Login";
+import { CourseForm } from "./components/CourseForm";
+import { createCourseThunk } from "./store/thunks/coursesThunk";
+import { createAuthorThunk } from "./store/thunks/authorsThunk";
+import { getUserTokenSelector } from "./store/selectors";
+
 function App() {
   // write your code here
   const navigate = useNavigate();
+  const dispatch = useDispatch(); // Get the Redux dispatcher
+  const token = useSelector(getUserTokenSelector);
+  const fetchDataCalled = useRef(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token && window.location.pathname === "/") {
-      navigate("/courses");
+    if (!fetchDataCalled.current) {
+      if (token && window.location.pathname === "/") {
+        navigate("/courses");
+      } else if (!token && window.location.pathname !== "/login") {
+        navigate("/login");
+      }
+
+      // Fetch courses and authors on app load
+      dispatch(createCourseThunk());
+      dispatch(createAuthorThunk());
+
+      fetchDataCalled.current = true; // Prevent subsequent calls
     }
-  }, [navigate]); // Add navigate as a dependency, ensures effect runs once on mount
+  }, [navigate, dispatch, token]);
 
   return (
     <div className={styles.wrapper}>
-      {/* Render the Header */}
       <Header />
-
       <div className={styles.container}>
-        {/* Routes for the application */}
         <Routes>
-          {/* Render Login page */}
           <Route path="/login" element={<Login />} />
-          {/* Render Registration page */}
           <Route path="/registration" element={<Registration />} />
-          {/* Render Courses page which is protected */}
           <Route
             path="/courses"
-            element={
-              localStorage.getItem("token") ? (
-                <Courses
-                  coursesList={mockedCoursesList}
-                  authorsList={mockedAuthorsList}
-                />
-              ) : (
-                <Navigate to="/login" />
-              )
-            }
+            element={token ? <Courses /> : <Navigate to="/login" />}
           />
-          {/* Course Info page */}
           <Route path="/courses/:courseId" element={<CourseInfo />} />
-
-          {/* Add New Course page */}
-          <Route
-            path="/courses/add"
-            element={<CourseForm authorsList={mockedAuthorsList} />}
-          />
-          {/* Redirect to login if no valid route is matched */}
+          <Route path="/courses/add" element={<CourseForm />} />
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </div>
