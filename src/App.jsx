@@ -1,7 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import styles from "./App.module.css";
-import { Header, Courses } from "./components";
+import { Header, Courses, CourseInfo } from "./components";
 import { mockedCoursesList, mockedAuthorsList } from "./constants";
+import { Registration } from "./components/Registration/Registration";
+import { Login } from "./components/Login/Login";
+import { CourseForm } from "./components/CourseForm";
 
 // Module 1:
 // * use mockedAuthorsList and mockedCoursesList mocked data
@@ -33,23 +37,52 @@ import { mockedCoursesList, mockedAuthorsList } from "./constants";
 
 function App() {
   // write your code here
-  const [setShowCourseId] = useState(null);
+  const navigate = useNavigate();
 
-  const handleShowCourse = (courseId) => {
-    setShowCourseId(courseId);
-  };
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token && window.location.pathname === "/") {
+      navigate("/courses");
+    }
+  }, [navigate]); // Add navigate as a dependency, ensures effect runs once on mount
 
   return (
     <div className={styles.wrapper}>
-      {/* place Header component */}
+      {/* Render the Header */}
       <Header />
+
       <div className={styles.container}>
-        {/* place other components */}
-        <Courses
-          coursesList={mockedCoursesList}
-          authorsList={mockedAuthorsList}
-          handleShowCourse={handleShowCourse}
-        />
+        {/* Routes for the application */}
+        <Routes>
+          {/* Render Login page */}
+          <Route path="/login" element={<Login />} />
+          {/* Render Registration page */}
+          <Route path="/registration" element={<Registration />} />
+          {/* Render Courses page which is protected */}
+          <Route
+            path="/courses"
+            element={
+              localStorage.getItem("token") ? (
+                <Courses
+                  coursesList={mockedCoursesList}
+                  authorsList={mockedAuthorsList}
+                />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          {/* Course Info page */}
+          <Route path="/courses/:courseId" element={<CourseInfo />} />
+
+          {/* Add New Course page */}
+          <Route
+            path="/courses/add"
+            element={<CourseForm authorsList={mockedAuthorsList} />}
+          />
+          {/* Redirect to login if no valid route is matched */}
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
       </div>
     </div>
   );

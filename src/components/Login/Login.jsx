@@ -18,12 +18,148 @@
 // // Module 4.
 // // * use 'setUserData' from 'userSlice.js' to add user's data to store. (DO NOT use 'user/me' [GET] request)
 
-// import React from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom"; // React Router for navigation
+import styles from "./styles.module.css";
+import { Input, Button } from "../../common";
+import { login } from "../../services";
 
-// import styles from "./styles.module.css";
+export const Login = () => {
+  // State for form fields
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
 
-// export const Login = () => {
-//   // write your code here
+  const [formErrors, setFormErrors] = useState({});
+  const [errorMessage, setErrorMessage] = useState(null); // API error message
+
+  const navigate = useNavigate(); // Navigation handler
+
+  // Check if token exists and redirect to Courses page automatically
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/courses");
+    }
+  }, [navigate]);
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+    setFormErrors({
+      ...formErrors,
+      [name]: "",
+    });
+  };
+
+  // Form validation
+  const validateForm = () => {
+    const errors = {};
+
+    if (!formData.email.trim()) {
+      errors.email = "Email is required.";
+    } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+      errors.email = "Enter a valid email address";
+    }
+
+    if (!formData.password.trim()) {
+      errors.password = "Password is required";
+    }
+
+    return errors;
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors); // Display validation errors
+      return;
+    }
+
+    const credentials = {
+      email: formData.email.trim(),
+      password: formData.password.trim(),
+    };
+
+    try {
+      const data = await login({
+        email: credentials.email,
+        password: credentials.password,
+      });
+      if (data) {
+        // Save token to localStorage
+        const fullToken = data.result; // The entire token from the result
+        const token = fullToken.split(" ")[1]; // Removes the 'Bearer' prefix
+        localStorage.setItem("token", token);
+        localStorage.setItem("userName", data.user.name);
+        // Redirect to Courses page
+        navigate("/courses");
+      } else {
+        setErrorMessage(
+          data.message || "Login failed. Please check your credentials."
+        );
+      }
+    } catch (error) {
+      setErrorMessage(
+        "An error occurred during login. Please try again later."
+      );
+      console.error("Login error:", error);
+    }
+  };
+
+  return (
+    <div className={styles.container}>
+      <h1>Login</h1>
+      <form onSubmit={handleSubmit}>
+        {/* Email Field */}
+        <Input
+          type="email"
+          name="email"
+          labelText="Email"
+          placeholder="Enter your email"
+          value={formData.email}
+          onChange={handleChange}
+        />
+        {formErrors.email && <p className={styles.error}>{formErrors.email}</p>}
+
+        {/* Password Field */}
+        <Input
+          type="password"
+          name="password"
+          labelText="Password"
+          placeholder="Enter your password"
+          value={formData.password}
+          onChange={handleChange}
+        />
+        {formErrors.password && (
+          <p className={styles.error}>{formErrors.password}</p>
+        )}
+
+        {/* Login Button */}
+        <Button type="submit" buttonText="Login" />
+      </form>
+
+      {/* Error Message */}
+      {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+
+      {/* Link to Registration page */}
+      <p>
+        If you don't have an account you may&nbsp;
+        <Link to="/registration">Registration</Link>.
+      </p>
+    </div>
+  );
+};
+
+export default Login;
 
 //   return (
 //     <div className={styles.container}>
@@ -40,4 +176,3 @@
 //       </div>
 //     </div>
 //   );
-// };

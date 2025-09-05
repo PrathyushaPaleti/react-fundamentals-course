@@ -1,7 +1,7 @@
 import React from "react";
 import { Logo } from "./components/Logo/Logo";
 import { Button } from "../../common/Button/Button";
-
+import { useNavigate, useLocation } from "react-router-dom";
 import styles from "./styles.module.css";
 
 // Module 1:
@@ -35,19 +35,35 @@ import styles from "./styles.module.css";
 
 export const Header = () => {
   // write your code here
+  const navigate = useNavigate(); // For navigation
+  const location = useLocation();
 
-  const handleClick = () => {
-    console.log("Button Clicked!");
+  const token = localStorage.getItem("token");
+  const userName = localStorage.getItem("userName");
+
+  const handleLogout = () => {
+    // Remove the token and user info from localStorage
+    localStorage.removeItem("token");
+    localStorage.removeItem("userName");
+
+    // Navigate to the Login page
+    navigate("/login");
   };
+
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/registration";
 
   return (
     <div className={styles.headerContainer}>
       <div className={styles.userContainer}>
         <Logo />
-        <div className={styles.loginButton}>
-          <p className={styles.userName}>Harry Potter</p>
-          <Button buttonText="Logout" handleClick={handleClick} />
-        </div>
+
+        {!isAuthPage && token && (
+          <div className={styles.loginButton}>
+            <p className={styles.userName}>{userName || "User"}</p>
+            <Button buttonText="Logout" handleClick={handleLogout} />
+          </div>
+        )}
       </div>
     </div>
   );

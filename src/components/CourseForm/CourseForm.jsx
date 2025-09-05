@@ -46,66 +46,125 @@
 // //   **  CourseForm 'Add author' button click should add an author to the course authors list.
 // //   **  CourseForm 'Delete author' button click should delete an author from the course list.
 
-// import React from "react";
+import { useState } from "react";
+import { getCourseDuration } from "../../helpers";
+import styles from "./styles.module.css";
+import { Input, Button } from "../../common";
+import { useNavigate } from "react-router-dom";
+import { CreateAuthor, AuthorItem } from "./components";
 
-// import styles from "./styles.module.css";
+export const CourseForm = ({
+  authorsList,
+  createCourse,
+  createAuthor,
+  handleEditCourseInfo,
+}) => {
+  //write your code here
 
-// export const CourseForm = ({ authorsList, createCourse, createAuthor }) => {
-//   //write your code here
+  const [title, setTitle] = useState("");
+  const [description, setDesc] = useState("");
+  const [duration, setDuration] = useState("");
+  const navigate = useNavigate();
+  const createNewCourse = async (e) => {
+    const body = {
+      title: title,
+      description: description,
+      duration: duration,
+      authors: [],
+    };
+    const res = await fetch("http://localhost:4000/courses/add", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        Authorization: localStorage.getItem("token"),
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (data.successful) {
+      navigate("/courses");
+    }
+  };
 
-//   return (
-//     <div className={styles.container}>
+  return (
+    <div className={styles.container}>
+      <h2>Course edit or Create page</h2>
 
-//       <h2>// render title - Course edit or Create page</h2>
-
-//       <form>
-
-//         // reuse Input component for title field with data-testid="titleInput"
-
-//         <label>
-//           Description
-//           <textarea
-//             className={styles.description}
-//             data-testid="descriptionTextArea"
-//           />
-//         </label>
-
-//         <div className={styles.infoWrapper}>
-//           <div>
-
-//             <div className={styles.duration}>
-//               // reuse Input component with data-testid='durationInput' for duration field
-
-//               <p>// render duration. use getCourseDuration helper</p>
-//             </div>
-
-//             <h2>Authors</h2>
-//             // use CreateAuthor component
-
-//             <div className={styles.authorsContainer}>
-//               <h3>Authors List</h3>
-
-//               // use 'map' to display all available autors. Reuse 'AuthorItem' component for each author
-//             </div>
-
-//           </div>
-
-//           <div className={styles.courseAuthorsContainer}>
-//             <h2>Course authors</h2>
-//             // use 'map' to display course autors. Reuse 'AuthorItem' component for each author
-//             <p className={styles.notification}>List is empty</p> // display this
-//             paragraph if there are no authors in the course
-//           </div>
-
-//         </div>
-
-//       </form>
-
-//       <div className={styles.buttonsContainer}>
-//         // reuse Button component for 'CREATE/UPDATE COURSE' button with
-//         // reuse Button component for 'CANCEL' button with
-//       </div>
-
-//     </div>
-//   );
-// };
+      <form className={styles.form}>
+        <Input
+          labelText="Title"
+          placeholderText="Input Text"
+          data-testid="titleInput"
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+        />
+        <label>
+          Description
+          <textarea
+            className={styles.description}
+            data-testid="descriptionTextArea"
+            value={description}
+            onChange={(e) => {
+              setDesc(e.target.value);
+            }}
+          />
+        </label>
+        <div className={styles.infoWrapper}>
+          <div>
+            <div className={styles.duration}>
+              <Input
+                labelText="Duration"
+                placeholderText="Input Text"
+                data-testid="durationInput"
+                value={duration}
+                onChange={(e) => {
+                  setDuration(e.target.value);
+                }}
+              />
+              <p>{getCourseDuration(duration)}</p>
+            </div>
+            <h2>Authors</h2>
+            {/*// use CreateAuthor component*/}
+            <CreateAuthor />
+            <div className={styles.authorsContainer}>
+              <h3>Authors List</h3>
+              {
+                /*// use 'map' to display all available autors. Reuse 'AuthorItem'
+                  component for each author*/
+                authorsList.map((author) => (
+                  <AuthorItem key={author.id} authorName={author.name} />
+                ))
+              }
+            </div>
+          </div>
+          <div className={styles.courseAuthorsContainer}>
+            <h2>Course authors</h2>
+            {/*// use 'map' to display course autors. Reuse 'AuthorItem' component
+            for each author*/}
+            AuthorItem
+            <p className={styles.notification}>List is empty</p>
+            {/*// display this
+            paragraph if there are no authors in the course*/}
+          </div>
+        </div>
+      </form>
+      <div className={styles.buttonsContainer}>
+        {/*reuse Button component for 'CREATE/UPDATE COURSE' button with reuse
+        Button component for 'CANCEL' button with*/}
+        <Button
+          buttonText="Cancel"
+          handleClick={() => {
+            navigate("/courses");
+          }}
+        />
+        <Button
+          buttonText="CREATE COURSE"
+          data-testid="createCourseButton"
+          handleClick={createNewCourse}
+        />
+      </div>
+    </div>
+  );
+};

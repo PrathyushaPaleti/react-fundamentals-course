@@ -23,27 +23,29 @@
 // * use selectors from store/selectors.js to get coursesList, authorsList from store
 
 import React from "react";
-
 import { formatCreationDate, getCourseDuration } from "../../helpers";
-
 import styles from "./styles.module.css";
-import { Button } from "../../common/Button";
+import { Link, useParams } from "react-router-dom";
 
-// props description
-// * 'coursesList' - list of all courses. You need it to get chosen course from the list
-// * 'authorsList' - list of all authors. You need it to get authors' names for chosen course
-// * 'showCourseId' - id of chosen course. Use it to find needed course on the 'coursesList'.
-export const CourseInfo = ({
-  coursesList,
-  authorsList,
-  onBack,
-  showCourseId,
-}) => {
-  // write your code here
-  const selectedCourse = coursesList.find(
-    (course) => course.id === showCourseId
-  );
+export const CourseInfo = ({ coursesList, authorsList }) => {
+  // Get courseId from the URL using useParams
+  const { courseId } = useParams();
 
+  if (!Array.isArray(coursesList) || !Array.isArray(authorsList)) {
+    console.error("coursesList or authorsList is not valid!", {
+      coursesList,
+      authorsList,
+    });
+    return <p className={styles.errorMessage}>Error loading course details!</p>;
+  }
+
+  const selectedCourse = coursesList.find((course) => course.id === courseId);
+  // If course doesn't exist, show a message or return early
+  if (!selectedCourse) {
+    return <p className={styles.errorMessage}>Course not found!</p>;
+  }
+
+  // Get the author's names by mapping over authors' IDs in the course
   const authorNames = selectedCourse.authors.map(
     (authorId) => authorsList.find((author) => author.id === authorId)?.name
   );
@@ -76,18 +78,14 @@ export const CourseInfo = ({
           </div>
         </div>
       </div>
+      {/* Use Link to go back to the courses page */}
       <div className={styles.backButtonContainer}>
-        <Button
-          handleClick={onBack}
-          buttonText="Back"
-          className={styles.backButton}
-        />
+        <Link to="/courses" className={styles.backButton}>
+          Back
+        </Link>
       </div>
-      {/*
-          // Module 1: reuse Button component for 'onBack' functionality // Module
-      2: use 'react-router-dom' 'Link' component for button 'Back' and remove
-      'onBack' prop
-      */}
     </div>
   );
 };
+
+export default CourseInfo;

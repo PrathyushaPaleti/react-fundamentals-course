@@ -34,60 +34,75 @@
 //   ** CourseCard should display duration in the correct format.
 //   ** CourseCard should display authors list.
 //   ** CourseCard should display created date in the correct format.
-
 import React from "react";
-
+import { Link } from "react-router-dom";
 import { getCourseDuration, formatCreationDate } from "../../../../helpers";
-
 import deleteIcon from "../../../../assets/deleteButtonIcon.svg";
 import editIcon from "../../../../assets/editButtonIcon.svg";
-
 import styles from "./styles.module.css";
 import { Button } from "../../../../common/Button";
 
-export const CourseCard = ({ course, handleShowCourse, authorsList }) => {
-  // write your code here
-  const getAuthorNames = (authorIds) =>
-    authorIds
+export const CourseCard = ({ course, authorsList }) => {
+  // Helper function to retrieve author names based on their IDs
+  const getAuthorNames = (authorIds) => {
+    return authorIds
       .map((id) => authorsList.find((auth) => auth.id === id)?.name)
       .filter(Boolean)
-      .join(", ");
+      .join(", "); // Join author names with a comma
+  };
 
   return (
     <div className={styles.cardContainer} data-testid="courseCard">
+      {/* Course Text Section */}
       <div className={styles.cardText}>
         <h2>{course.title}</h2>
         <p>{course.description}</p>
       </div>
+
+      {/* Course Details Section */}
       <div className={styles.cardDetails}>
         <p>
           <b>Authors: </b>
           {getAuthorNames(course.authors)}
         </p>
         <p>
-          <b>Duration:</b>
+          <b>Duration: </b>
           <span>{getCourseDuration(course.duration)}</span>
         </p>
         <p>
           <b>Created: </b>
           <span>{formatCreationDate(course.creationDate)}</span>
         </p>
+
+        {/* Actions Section (Buttons for Show, Delete and Update) */}
         <div className={styles.buttonsContainer}>
-          {/* 
-				reuse Button component for 'Show course' button 
-				reuse Button	component with deleteButtonIcon from 'src/assets' for 'Delete' button
-						with data-testid="deleteCourse" 
-				reuse Button component wrapped with Link from react-router with editButtonIcon from 'src/assets' for 'Update' button with
-						data-testid="updateCourse" 
-			*/}
+          {/* "Show Course" Button wrapped in Link */}
+          <Link
+            to={`/courses/${course.id}`}
+            className={styles.showCourseButton}
+          >
+            <Button buttonText="Show course" data-testid="courseInfo" />
+          </Link>
+
+          {/* Delete Button */}
           <Button
-            buttonText="Show course"
-            handleClick={() => {
-              handleShowCourse();
-            }}
+            buttonText={<img src={deleteIcon} alt="Delete Icon" />}
+            handleClick={() =>
+              console.log(`Deleted course with ID: ${course.id}`)
+            } // Add a proper delete handler later
+            data-testid="deleteCourse"
           />
-          <Button buttonText={<img src={deleteIcon} alt="delete Icon" />} />
-          <Button buttonText={<img src={editIcon} alt="edit Icon" />} />
+
+          {/* Update Button */}
+          <Link
+            to={`/courses/update/${course.id}`}
+            className={styles.updateButton}
+          >
+            <Button
+              buttonText={<img src={editIcon} alt="Edit Icon" />}
+              data-testid="updateCourse"
+            />
+          </Link>
         </div>
       </div>
     </div>

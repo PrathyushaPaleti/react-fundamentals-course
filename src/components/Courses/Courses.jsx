@@ -1,11 +1,3 @@
-import React, { useState } from "react";
-
-import styles from "./styles.module.css";
-import { CourseCard } from "./components/CourseCard";
-import { CourseInfo } from "../CourseInfo";
-import { Button } from "../../common/Button";
-//import { EmptyCourseList } from "../../common/EmptyCourseList";
-
 // Module 1:
 // * render list of components using 'CourseCard' component for each course
 // * render 'ADD NEW COURSE' button (reuse Button component)
@@ -35,53 +27,79 @@ import { Button } from "../../common/Button";
 // * proposed cases for unit tests:
 //   ** Courses should display amount of CourseCard equal length of courses array.
 //   ** CourseForm should be shown after a click on the "Add new course" button.
+import React, { useState } from "react";
+import styles from "./styles.module.css";
+import { CourseCard } from "./components/CourseCard";
+import { Input, Button } from "../../common"; // Assuming these are reusable components
+import { Link, Navigate } from "react-router-dom"; // For navigation and redirectionimport { useNavigate } from "react-router-dom"; // Import navigate
+import { CourseInfo } from "../CourseInfo";
+import { CourseForm } from "../CourseForm";
 
 export const Courses = ({ coursesList, authorsList }) => {
-  const [selectedCourseId, setSelectedCourseId] = useState(null);
+  // Replace selectedCourseId state with navigation
+  const [showCourseInfo, handleShowCourseInfo] = useState(false);
+  const [courseDetail, handleCourseDetail] = useState({});
+  const [courseAuthors, handleCourseAuthors] = useState({});
+  const [editCourseInfo, handleEditCourseInfo] = useState(false);
 
-  // write your code here
-  const handleShowCourse = (courseId) => {
-    setSelectedCourseId(courseId); // Set the selected course ID
-  };
+  const token = localStorage.getItem("token");
 
-  const handleBack = () => {
-    setSelectedCourseId(null); // Reset the selected course to null
-  };
-
-  if (selectedCourseId !== null) {
-    return (
-      <CourseInfo
-        coursesList={coursesList} // Full list of courses for looking up the selected course
-        authorsList={authorsList} // Full list of authors for mapping author names
-        onBack={handleBack} // Prop passed to handle the "BACK" button functionality
-        showCourseId={selectedCourseId} // ID of the course to show details for
-      />
-    );
+  // Redirect to login if no token exists
+  if (!token) {
+    return <Navigate to="/login" />;
   }
-
-  // for EmptyCourseList component container use data-testid="emptyContainer" attribute
-  // for button in EmptyCourseList component add data-testid="addCourse" attribute
 
   return (
     <>
       {coursesList.length > 0 ? (
         <>
+          {/* Panel with Search and Add Course */}
           <div className={styles.panel}>
-            <Button buttonText="ADD NEW COURSE" />
+            <div className={styles.search}>
+              <Input placeholder="Search Course" />
+              <Button buttonText="Search" />
+            </div>
+            {/* Button for Adding a New Course */}
+            <Link to="/courses/add" className={styles.addCourseButton}>
+              <Button
+                buttonText="ADD NEW COURSE"
+                data-testid="createCourseButton"
+              />
+            </Link>
           </div>
+
+          {/* Display list of courses */}
           <div className={styles.courseList}>
             {coursesList.map((course) => (
               <CourseCard
                 key={course.id}
                 course={course}
                 authorsList={authorsList}
-                handleShowCourse={() => handleShowCourse(course.id)}
+                handleShowCourse={handleShowCourseInfo}
+                handleCourseDetail={handleCourseDetail}
+                handleCourseAuthors={handleCourseAuthors}
+                handleEditCourse={handleEditCourseInfo}
               />
             ))}
+            {showCourseInfo && !editCourseInfo && (
+              <CourseInfo
+                courseDetail={courseDetail}
+                authors={courseAuthors}
+                handleShowCourseInfo={handleShowCourseInfo}
+              />
+            )}
+            {editCourseInfo && (
+              <CourseForm
+                handleEditCourseInfo={handleEditCourseInfo}
+                authorsList={authorsList}
+              />
+            )}
           </div>
         </>
-      ) : // <EmptyCourseList data-testid="emptyContainer" />
-      null}
+      ) : (
+        // Handle case when no courses are available
+        <p>No courses available.</p>
+      )}
     </>
   );
 };
