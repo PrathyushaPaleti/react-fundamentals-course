@@ -42,14 +42,21 @@ import deleteIcon from "../../../../assets/deleteButtonIcon.svg"; // Delete butt
 import editIcon from "../../../../assets/editButtonIcon.svg"; // Update button icon
 import styles from "./styles.module.css";
 import { Button } from "../../../../common/Button"; // Reusable button component
-import { deleteCourse } from "../../../../store/slices/coursesSlice"; // Redux delete action
-import { getAuthorsSelector } from "../../../../store/selectors"; // Redux authors selector
+import { deleteCourseThunk } from "../../../../store/thunks/coursesThunk";
+import {
+  getAuthorsSelector,
+  getUserRoleSelector,
+  getUserTokenSelector,
+} from "../../../../store/selectors"; // Redux authors selector
 
 export const CourseCard = ({ course }) => {
-  const dispatch = useDispatch(); // Redux Dispatch to handle state updates
-  const authorsList = useSelector(getAuthorsSelector); // Fetch authors list from Redux store
+  const dispatch = useDispatch();
 
-  // Helper function to retrieve author names based on their IDs
+  // Fetch authors and user role from Redux store
+  const authorsList = useSelector(getAuthorsSelector); // Get authors
+  const userRole = useSelector(getUserRoleSelector); // Get user role (e.g., ADMIN or USER)
+  const token = useSelector(getUserTokenSelector);
+  // Helper function: Retrieve author names based on their IDs
   const getAuthorNames = (authorIds) => {
     return authorIds
       .map((id) => authorsList.find((auth) => auth.id === id)?.name)
@@ -57,9 +64,15 @@ export const CourseCard = ({ course }) => {
       .join(", "); // Join author names with a comma
   };
 
-  // Handle deleting a course
+  // Handle course deletion
   const handleDeleteCourse = () => {
-    dispatch(deleteCourse(course.id)); // Dispatch action to remove course by ID
+    if (
+      window.confirm(
+        `Are you sure you want to delete the course "${course.title}"?`
+      )
+    ) {
+      dispatch(deleteCourseThunk(course.id, token)); // Call deleteCourseThunk
+    }
   };
 
   return (
@@ -74,7 +87,7 @@ export const CourseCard = ({ course }) => {
       <div className={styles.cardDetails}>
         <p>
           <b>Authors: </b>
-          {getAuthorNames(course.authors)} {/* Display authors using helper */}
+          {getAuthorNames(course.authors)}
         </p>
         <p>
           <b>Duration: </b>
@@ -85,9 +98,8 @@ export const CourseCard = ({ course }) => {
           <span>{formatCreationDate(course.creationDate)}</span>
         </p>
 
-        {/* Actions Section (Buttons for Show, Delete and Update) */}
+        {/* Actions Section */}
         <div className={styles.buttonsContainer}>
-          {/* "Show Course" Button wrapped in Link */}
           <Link
             to={`/courses/${course.id}`}
             className={styles.showCourseButton}
@@ -95,23 +107,28 @@ export const CourseCard = ({ course }) => {
             <Button buttonText="Show course" data-testid="courseInfo" />
           </Link>
 
-          {/* Delete Button */}
-          <Button
-            buttonText={<img src={deleteIcon} alt="Delete Icon" />} // Button with delete icon
-            handleClick={handleDeleteCourse} // Call handleDeleteCourse on click
-            data-testid="deleteCourse"
-          />
+          {/* Show Delete and Update Buttons for ADMIN users only */}
+          {userRole === "admin" && (
+            <>
+              {/* Delete Button */}
+              <Button
+                buttonText={<img src={deleteIcon} alt="Delete Icon" />}
+                handleClick={handleDeleteCourse}
+                data-testid="deleteCourse"
+              />
 
-          {/* Update Button */}
-          <Link
-            to={`/courses/update/${course.id}`}
-            className={styles.updateButton}
-          >
-            <Button
-              buttonText={<img src={editIcon} alt="Edit Icon" />} // Button with edit icon
-              data-testid="updateCourse"
-            />
-          </Link>
+              {/* Update Button */}
+              <Link
+                to={`/courses/update/${course.id}`}
+                className={styles.updateButton}
+              >
+                <Button
+                  buttonText={<img src={editIcon} alt="Edit Icon" />}
+                  data-testid="updateCourse"
+                />
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -16,10 +16,20 @@ export const coursesSlice = createSlice({
     saveCourse: (state, action) => {
       state.push(action.payload); // Add the new course to the store
     },
+    // Update an existing course in the state
+    updateCourse: (state, action) => {
+      const updatedCourse = action.payload; // Updated course details
+      const index = state.findIndex((course) => course.id === updatedCourse.id); // Find the existing course
+
+      if (index !== -1) {
+        state[index] = updatedCourse; // Replace the course with the updated one
+      }
+    },
   },
 });
 
 // use these actions in your components / thunks
-export const { setCourses, saveCourse, deleteCourse } = coursesSlice.actions;
+export const { setCourses, saveCourse, updateCourse, deleteCourse } =
+  coursesSlice.actions;
 
 export default coursesSlice.reducer;

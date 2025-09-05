@@ -9,6 +9,9 @@ export const authorsSlice = createSlice({
     setAuthors: (state, action) => {
       return action.payload; // Replace the state with the new authors list
     },
+    saveCourse: (state, action) => {
+      state.push(action.payload); // Add the new course to the store
+    },
   },
 });
 

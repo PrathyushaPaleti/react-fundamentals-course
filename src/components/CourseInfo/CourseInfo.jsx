@@ -28,6 +28,7 @@ import styles from "./styles.module.css";
 import { Link, useParams } from "react-router-dom";
 import { getCoursesSelector, getAuthorsSelector } from "../../store/selectors";
 import { useSelector } from "react-redux";
+import { Button } from "../../common";
 
 export const CourseInfo = () => {
   // Get courseId from the URL using useParams
@@ -85,8 +86,8 @@ export const CourseInfo = () => {
       </div>
       {/* Use Link to go back to the courses page */}
       <div className={styles.backButtonContainer}>
-        <Link to="/courses" className={styles.backButton}>
-          Back
+        <Link to="/courses">
+          <Button buttonText="Back" className={styles.backButton} />
         </Link>
       </div>
     </div>

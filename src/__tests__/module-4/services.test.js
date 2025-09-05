@@ -110,8 +110,7 @@ describe("services", () => {
       expect(fetch).toHaveBeenCalledWith("http://localhost:4000/users/me", {
         method: "GET",
         headers: {
-          "Content-Type": "application/json",
-          Authorization: token,
+          Authorization: "Bearer token",
         },
       });
       expect(user).toEqual(mockUser);
@@ -161,7 +160,7 @@ describe("services", () => {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: token,
+            Authorization: "Bearer token",
           },
           body: JSON.stringify(expectedCourse),
         }
@@ -203,7 +202,7 @@ describe("services", () => {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            Authorization: token,
+            Authorization: "Bearer token",
           },
         }
       );

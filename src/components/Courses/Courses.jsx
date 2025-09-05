@@ -31,37 +31,41 @@ import React, { useState } from "react";
 import styles from "./styles.module.css";
 import { CourseCard } from "./components/CourseCard";
 import { Input, Button } from "../../common"; // Assuming these are reusable components
-import { Link, Navigate } from "react-router-dom"; // For navigation and redirectionimport { useNavigate } from "react-router-dom"; // Import navigate
+import { useNavigate } from "react-router-dom"; // For navigation and redirectionimport { useNavigate } from "react-router-dom"; // Import navigate
 import { CourseInfo } from "../CourseInfo";
 import { CourseForm } from "../CourseForm";
 import { useSelector } from "react-redux";
 import {
   getCoursesSelector,
   getAuthorsSelector,
-  getUserTokenSelector,
+  getUserRoleSelector,
 } from "../../store/selectors";
+import { EmptyCourseList } from "../../common/EmptyCourseList";
 
 export const Courses = () => {
+  const navigate = useNavigate(); // React Router navigation
+
   // State for showing course details and edit form
   const [showCourseInfo, handleShowCourseInfo] = useState(false);
   const [courseDetail, handleCourseDetail] = useState({});
   const [courseAuthors, handleCourseAuthors] = useState({});
   const [editCourseInfo, handleEditCourseInfo] = useState(false);
 
-  // Fetch courses and authors from Redux store
-  const coursesList = useSelector(getCoursesSelector); // Get courses from Redux store
-  const authorsList = useSelector(getAuthorsSelector); // Get authors from Redux store
-  const userToken = useSelector(getUserTokenSelector); // Get user token from Redux store
+  // Fetch courses, authors, token, and role from Redux store
+  const coursesList = useSelector(getCoursesSelector); // Get courses
+  const authorsList = useSelector(getAuthorsSelector); // Get authors
+  const userRole = useSelector(getUserRoleSelector); // Get user role
 
-  // Redirect user to login if token doesn't exist
-  if (!userToken) {
-    return <Navigate to="/login" />;
-  }
-
-  // Handle loading state for first render
-  if (!coursesList) {
-    return <p>Loading courses...</p>;
-  }
+  // Handle ADD NEW COURSE functionality
+  const handleAddNewCourse = () => {
+    if (userRole === "admin") {
+      navigate("/courses/add"); // Navigate to the add new course page for ADMIN users
+    } else {
+      alert(
+        "You don't have permissions to create a course. Please log in as ADMIN."
+      ); // Permission message for non-ADMIN users
+    }
+  };
 
   return (
     <>
@@ -73,13 +77,12 @@ export const Courses = () => {
               <Input placeholder="Search Course" />
               <Button buttonText="Search" />
             </div>
-            {/* Button for Adding a New Course */}
-            <Link to="/courses/add" className={styles.addCourseButton}>
-              <Button
-                buttonText="ADD NEW COURSE"
-                data-testid="createCourseButton"
-              />
-            </Link>
+            {/* ADD NEW COURSE functionality */}
+            <Button
+              buttonText="ADD NEW COURSE"
+              data-testid="createCourseButton"
+              handleClick={handleAddNewCourse} // Trigger add course functionality based on the role
+            />
           </div>
 
           {/* Display list of courses */}
@@ -111,9 +114,15 @@ export const Courses = () => {
           </div>
         </>
       ) : (
-        // Handle case when no courses are available AFTER loading
-        <p>No courses available.</p>
+        // Render EmptyCourseList component if no courses exist
+        <EmptyCourseList
+          dataTestId="emptyContainer"
+          handleAddNewCourse={handleAddNewCourse} // Pass the ADD NEW COURSE functionality
+          userRole={userRole} // Pass the user role to EmptyCourseList
+        />
       )}
     </>
   );
 };
+
+export default Courses;

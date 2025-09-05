@@ -1,16 +1,16 @@
 export const createUser = async (data) => {
-  const response = await fetch("change with your url", {
+  const emailbody = {
+    name: data.name,
+    email: data.email,
+    password: data.password,
+  };
+  const response = await fetch("http://localhost:4000/register", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify(emailbody),
     headers: {
       "Content-Type": "application/json",
     },
   });
-
-  if (!response.ok) {
-    throw new Error("Network Error");
-  }
-
   return await response.json();
 };
 
@@ -75,19 +75,18 @@ export const getAuthors = async () => {
   }
 };
 
-export const createCourse = async (coursedata) => {
+export const createCourse = async (coursedata, token) => {
   const body = {
     title: coursedata.title,
     description: coursedata.description,
     duration: coursedata.duration,
     authors: [],
   };
-
   const res = await fetch("http://localhost:4000/courses/add", {
     method: "POST",
     headers: {
-      "content-type": "application/json",
-      Authorization: localStorage.getItem("token"),
+      "Content-Type": "application/json",
+      Authorization: token,
     },
     body: JSON.stringify(body),
   });
@@ -103,32 +102,87 @@ export const createCourse = async (coursedata) => {
   return createCourseList;
 };
 
-// export const getCurrentUser = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+export const getCurrentUser = async (token) => {
+  const response = await fetch("http://localhost:4000/users/me", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`, // Pass the token in the Authorization header
+    },
+  });
 
-// export const updateCourseService = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  if (!response.ok) {
+    throw new Error("Failed to fetch user data");
+  }
 
-// export const logout = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  // Return the user's data
+  const userData = await response.json();
+  return userData;
+};
 
-// export const deleteCourseService = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+export const deleteCourseService = async (courseId, token1) => {
+  const response = await fetch(`http://localhost:4000/courses/${courseId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token1}`,
+      "Content-Type": "application/json",
+    },
+  });
 
-// export const createCourse = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  if (!response.ok) {
+    throw new Error("Failed to delete course");
+  }
 
-// export const createAuthor = async () => {
-//   // write your code here
-//   return await response.json();
-// };
+  return true; // Return success
+};
+
+export const createAuthor = async (authorData) => {
+  const response = await fetch("http://localhost:4000/authors/add", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(authorData),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create author");
+  }
+
+  return response.json();
+};
+
+export const updateCourseService = async (courseData, token) => {
+  const response = await fetch(
+    `http://localhost:4000/courses/${courseData.id}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(courseData),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to update course");
+  }
+
+  return response.json();
+};
+
+export const logout = async () => {
+  const response = await fetch("http://localhost:4000/logout", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`, // Send the token in the Authorization header
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to logout");
+  }
+
+  return true; // Logout successful
+};

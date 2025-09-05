@@ -23,54 +23,34 @@
 // // Module 3.
 // // Remove 'onCreateAuthor' from props => use 'dispatch' and 'saveAuthor' from 'authorsSlice.js' to save new author to the store
 import React, { useState } from "react";
-import { useDispatch } from "react-redux"; // Dispatch from Redux
+import { useDispatch, useSelector } from "react-redux"; // Dispatch from Redux
 import styles from "./styles.module.css";
 import { Input, Button } from "../../../../common";
-import { saveAuthor } from "../../../../store/slices/authorsSlice"; // Import saveAuthor action
+import { getUserRoleSelector } from "../../../../store/selectors";
+import { createAuthorThunk } from "../../../../store/thunks/authorsThunk";
 
 export const CreateAuthor = () => {
-  const [authorName, setAuthorName] = useState("");
-  const dispatch = useDispatch(); // Redux dispatcher to update the store
+  const [authorName, setAuthorName] = useState(""); // State for holding the author name
+  const dispatch = useDispatch(); // Redux dispatcher
+  const token = useSelector(getUserRoleSelector); // Selector to get user role or token
 
-  // Handle adding a new author
+  // Handler to create a new author
   const addNewAuthor = async (e) => {
-    e.preventDefault(); // Prevent page reload on form submit
+    e.preventDefault(); // Prevent form submit reload
 
+    // Validate input
     if (!authorName.trim()) {
       alert("Author name cannot be empty.");
       return;
     }
 
-    // Prepare the author object
-    const newAuthor = {
-      id: Date.now().toString(), // Use a timestamp as a unique ID
-      name: authorName.trim(),
-    };
-
     try {
-      // Dispatch the saveAuthor action to save the author in the Redux store
-      dispatch(saveAuthor(newAuthor));
+      // Dispatch the thunk to handle the new author creation
+      await dispatch(createAuthorThunk(authorName.trim(), token)); // Pass authorName and token
 
-      // Optionally, make a backend API call here if needed
-      const body = {
-        authorName: newAuthor.name,
-      };
-      const res = await fetch("http://localhost:4000/authors/add", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          Authorization: localStorage.getItem("token"),
-        },
-        body: JSON.stringify(body),
-      });
-
-      const data = await res.json();
-      if (data.successful) {
-        alert("Author added successfully!");
-        setAuthorName(""); // Clear the input field
-      } else {
-        alert("Failed to add author. Try again.");
-      }
+      // Clear input on successful request
+      alert("Author added successfully!");
+      setAuthorName("");
     } catch (error) {
       console.error("Error adding author:", error);
       alert("An error occurred while adding the author.");
@@ -80,19 +60,19 @@ export const CreateAuthor = () => {
   return (
     <div className={styles.newAuthorContainer}>
       <h2>Author Name</h2>
-      {/* Reuse Input component with data-testid attribute */}
+      {/* Input Box for Author Name */}
       <Input
         labelText="Author Name"
-        placeholder="Input Text"
+        placeholder="Input Author Name"
         data-testid="createAuthorInput"
         value={authorName}
-        onChange={(e) => setAuthorName(e.target.value)} // Update authorName on input change
+        onChange={(e) => setAuthorName(e.target.value)}
       />
-      {/* Reuse Button component with data-testid attribute */}
+      {/* Create Author Button */}
       <Button
         buttonText="CREATE AUTHOR"
         data-testid="createAuthorButton"
-        handleClick={addNewAuthor} // Call addNewAuthor on click
+        handleClick={addNewAuthor} // Calls the addNewAuthor handler
       />
     </div>
   );

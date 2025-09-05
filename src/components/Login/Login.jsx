@@ -19,7 +19,7 @@
 // // * use 'setUserData' from 'userSlice.js' to add user's data to store. (DO NOT use 'user/me' [GET] request)
 
 import React, { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom"; // React Router for navigation
+import { useNavigate, Link, useLocation } from "react-router-dom"; // React Router for navigation
 import styles from "./styles.module.css";
 import { Input, Button } from "../../common";
 import { getUserThunk } from "../../store/thunks/userThunk";
@@ -37,14 +37,14 @@ export const Login = () => {
 
   const navigate = useNavigate(); // Navigation handler
   const dispatch = useDispatch(); // Redux dispatcher
-
+  const location = useLocation();
   // Check if token exists and redirect to Courses page automatically
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
+    if (token && location.pathname === "/login") {
       navigate("/courses");
     }
-  }, [navigate]);
+  }, [navigate, location.pathname]);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -139,7 +139,7 @@ export const Login = () => {
       {/* Link to Registration page */}
       <p>
         If you don't have an account you may&nbsp;
-        <Link to="/registration">Registration</Link>.
+        <Link to="/registration">Registration</Link>
       </p>
     </div>
   );

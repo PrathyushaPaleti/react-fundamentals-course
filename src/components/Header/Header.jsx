@@ -29,31 +29,41 @@
 import React from "react";
 import { Logo } from "./components/Logo/Logo";
 import { Button } from "../../common/Button/Button";
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 import styles from "./styles.module.css";
 import { removeUserData } from "../../store/slices/userSlice";
-import {
-  getUserNameSelector,
-  getUserTokenSelector,
-} from "../../store/selectors";
+import { logoutThunk } from "../../store/thunks/userThunk";
 
 export const Header = () => {
   const navigate = useNavigate(); // For navigation
   const location = useLocation(); // To determine the current route
   const dispatch = useDispatch();
-  const userName = useSelector(getUserNameSelector);
-  const token = useSelector(getUserTokenSelector);
-  // write your code here
-  //const { name: userName, token } = useSelector((state) => state.user);
-  const handleLogout = () => {
-    dispatch(removeUserData());
-    // Remove the token and user info from localStorage
-    localStorage.removeItem("token");
-    localStorage.removeItem("userName");
 
-    // Navigate to the Login page
-    navigate("/login");
+  let { name: userName, token } = useSelector((state) => state.user);
+  if (userName === "null") {
+    userName = "User";
+  }
+
+  const handleLogout = async () => {
+    try {
+      // Make a request to the logout API
+      //await logout();
+      // Clear user data from Redux store
+      dispatch(removeUserData());
+
+      // Clear user data from localStorage
+      localStorage.removeItem("token");
+      localStorage.removeItem("userName");
+      localStorage.removeItem("userEmail");
+      localStorage.removeItem("userRole");
+      dispatch(logoutThunk());
+      // Redirect user to the login page
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout failed:", error.message); // Log the error
+      alert("Failed to logout. Please try again.");
+    }
   };
 
   const isAuthPage =

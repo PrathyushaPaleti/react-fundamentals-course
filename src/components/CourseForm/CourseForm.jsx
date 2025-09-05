@@ -45,104 +45,153 @@
 // //   **  CourseForm 'Create author' button click should call dispatch.
 // //   **  CourseForm 'Add author' button click should add an author to the course authors list.
 // //   **  CourseForm 'Delete author' button click should delete an author from the course list.
-import React, { useState } from "react";
-import { useSelector, useDispatch } from "react-redux"; // Import useSelector and useDispatch from redux
-import { useNavigate } from "react-router-dom"; // For navigation
-import { Input, Button } from "../../common"; // Reuse Input and Button components
-import { getAuthorsSelector } from "../../store/selectors"; // Selector for authorsList
-import { saveCourse } from "../../store/slices/coursesSlice"; // Action to save a new course
-import { saveAuthor } from "../../store/slices/authorsSlice"; // Action to save a new author
-import { AuthorItem } from "./components"; // Components used within CourseForm
-import { getCourseDuration } from "../../helpers"; // Utility to format duration
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom"; // For navigation and retrieving params
+import { useDispatch, useSelector } from "react-redux"; // Redux hooks
 import styles from "./styles.module.css";
+import { getCourseDuration } from "../../helpers";
+import { Input, Button } from "../../common";
+import {
+  createCourseThunk,
+  updateCourseThunk,
+} from "../../store/thunks/coursesThunk"; // Thunks for creation and updating
+import { getAuthorsThunk } from "../../store/thunks/authorsThunk"; // Thunk for creating author
+import {
+  getAuthorsSelector,
+  getCoursesSelector,
+  getUserRoleSelector,
+  getUserTokenSelector,
+} from "../../store/selectors"; // Redux selectors
+import { AuthorItem } from "./components";
 
 export const CourseForm = () => {
-  const dispatch = useDispatch(); // Dispatch Redux actions
-  const navigate = useNavigate(); // Navigate to different routes
-
-  // Form state for course fields
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { courseId } = useParams(); // Get the courseId from the URL (update mode)
+  const userRole = useSelector(getUserRoleSelector); // Get user role from store
+  const authorsList = useSelector(getAuthorsSelector); // Get authors list from store
+  const coursesList = useSelector(getCoursesSelector); // Get courses list from store
+  const token = useSelector(getUserTokenSelector);
+  // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [duration, setDuration] = useState("");
-  const [courseAuthors, setCourseAuthors] = useState([]); // List of authors for the course
-  const [newAuthorName, setNewAuthorName] = useState(""); // New author name for CreateAuthor
+  const [courseAuthors, setCourseAuthors] = useState([]);
+  const [newAuthorName, setNewAuthorName] = useState("");
 
-  // Fetch authorsList from Redux store using selector
-  const authorsList = useSelector(getAuthorsSelector);
+  // Initialize form for update mode
+  useEffect(() => {
+    if (courseId) {
+      const selectedCourse = coursesList.find(
+        (course) => course.id === courseId
+      );
+      if (selectedCourse) {
+        setTitle(selectedCourse.title);
+        setDescription(selectedCourse.description);
+        setDuration(selectedCourse.duration);
+        setCourseAuthors(selectedCourse.authors);
+      } else {
+        alert("Course not found!");
+        navigate("/courses");
+      }
+    }
+  }, [courseId, coursesList, navigate]);
 
-  // Save a new course to the Redux store
-  const handleCreateCourse = () => {
-    if (!title || !description || !duration || courseAuthors.length === 0) {
+  // Redirect non-ADMIN users
+  useEffect(() => {
+    if (userRole !== "admin") {
+      alert("Only ADMIN users can access this page.");
+      navigate("/courses");
+    }
+  }, [userRole, navigate]);
+
+  // Handle creating or updating a course
+  const handleCreateOrUpdateCourse = async () => {
+    if (
+      !title.trim() ||
+      !description.trim() ||
+      !duration ||
+      courseAuthors.length === 0
+    ) {
       alert(
-        "All fields are required and at least one author must be selected."
+        "All fields are required, and at least one author must be selected."
       );
       return;
     }
 
-    const newCourse = {
-      id: Date.now().toString(), // Use a unique ID for the new course
+    const courseData = {
       title,
       description,
       duration: parseInt(duration, 10),
       authors: courseAuthors,
-      creationDate: new Date().toLocaleDateString(), // Use the current date
     };
 
-    // Dispatch action to save the course
-    dispatch(saveCourse(newCourse));
+    try {
+      if (courseId) {
+        // Update Mode
+        await dispatch(
+          updateCourseThunk({ id: courseId, ...courseData }, token)
+        );
+        alert("Course updated successfully!");
+      } else {
+        // Create Mode
+        await dispatch(createCourseThunk(courseData, token));
+        alert("Course created successfully!");
+      }
 
-    // Redirect to the courses page
-    navigate("/courses");
+      navigate("/courses"); // Redirect to courses page after success
+    } catch (error) {
+      console.error("Error creating/updating course:", error.message);
+      alert("An error occurred. Please try again.");
+    }
   };
 
-  // Add a new author to the Redux store
-  const handleCreateAuthor = () => {
+  // Handle creating a new author
+  const handleCreateAuthor = async () => {
     if (!newAuthorName.trim()) {
       alert("Author name cannot be empty.");
       return;
     }
 
-    const newAuthor = {
-      id: Date.now().toString(), // Use a unique ID for the new author
-      name: newAuthorName.trim(),
-    };
-
-    // Dispatch action to save the author
-    dispatch(saveAuthor(newAuthor));
-    setNewAuthorName(""); // Clear the input field
+    try {
+      await dispatch(getAuthorsThunk({ name: newAuthorName.trim() }));
+      setNewAuthorName(""); // Clear input field after success
+      alert("Author created successfully!");
+    } catch (error) {
+      console.error("Error creating author:", error.message);
+      alert("An error occurred while creating the author. Please try again.");
+    }
   };
 
-  // Handle adding an author to the course
+  // Add an author to the course
   const handleAddCourseAuthor = (authorId) => {
     if (!courseAuthors.includes(authorId)) {
       setCourseAuthors([...courseAuthors, authorId]);
     }
   };
 
-  // Handle removing an author from the course
+  // Remove an author from the course
   const handleRemoveCourseAuthor = (authorId) => {
     setCourseAuthors(courseAuthors.filter((id) => id !== authorId));
   };
 
   return (
     <div className={styles.container}>
-      <h2>Course Create Page</h2>
+      <h2>{courseId ? "Update Course" : "Create Course"}</h2>
       <form className={styles.form}>
-        {/* Title Input */}
+        {/* Title */}
         <Input
           labelText="Title"
-          placeholderText="Enter the title"
-          data-testid="titleInput"
+          placeholderText="Enter the course title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
-        {/* Description Input */}
+        {/* Description */}
         <label>
           Description
           <textarea
             className={styles.description}
-            data-testid="descriptionTextArea"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -150,12 +199,11 @@ export const CourseForm = () => {
 
         <div className={styles.infoWrapper}>
           <div>
-            {/* Duration Input */}
+            {/* Duration */}
             <div className={styles.duration}>
               <Input
                 labelText="Duration"
-                placeholderText="Enter the duration in minutes"
-                data-testid="durationInput"
+                placeholderText="Enter duration in minutes"
                 type="number"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
@@ -163,11 +211,11 @@ export const CourseForm = () => {
               <p>Duration: {getCourseDuration(duration)}</p>
             </div>
 
-            {/* Authors Section */}
-            <h2>Authors</h2>
+            {/* Create Author */}
+            <h2>Create Author</h2>
             <div className={styles.createAuthor}>
               <Input
-                placeholderText="Author Name"
+                placeholderText="Author's name"
                 value={newAuthorName}
                 onChange={(e) => setNewAuthorName(e.target.value)}
               />
@@ -177,9 +225,9 @@ export const CourseForm = () => {
               />
             </div>
 
-            {/* Display List of All Available Authors */}
+            {/* Available Authors */}
+            <h3>Available Authors</h3>
             <div className={styles.authorsContainer}>
-              <h3>Available Authors</h3>
               {authorsList.map((author) => (
                 <AuthorItem
                   key={author.id}
@@ -190,9 +238,9 @@ export const CourseForm = () => {
             </div>
           </div>
 
-          {/* Display Course Authors */}
+          {/* Course Authors */}
+          <h3>Course Authors</h3>
           <div className={styles.courseAuthorsContainer}>
-            <h2>Course Authors</h2>
             {courseAuthors.length > 0 ? (
               courseAuthors.map((authorId) => {
                 const author = authorsList.find(
@@ -207,22 +255,18 @@ export const CourseForm = () => {
                 );
               })
             ) : (
-              <p className={styles.notification}>List is empty</p>
+              <p>Course authors list is empty</p>
             )}
           </div>
         </div>
       </form>
 
-      {/* Buttons Section */}
+      {/* Buttons */}
       <div className={styles.buttonsContainer}>
+        <Button handleClick={() => navigate("/courses")} buttonText="Cancel" />
         <Button
-          buttonText="Cancel"
-          handleClick={() => navigate("/courses")} // Navigate back to courses page
-        />
-        <Button
-          buttonText="CREATE COURSE"
-          data-testid="createCourseButton"
-          handleClick={handleCreateCourse} // Save the course
+          handleClick={handleCreateOrUpdateCourse}
+          buttonText={courseId ? "Update Course" : "Create Course"}
         />
       </div>
     </div>
