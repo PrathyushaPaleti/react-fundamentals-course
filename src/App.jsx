@@ -1,7 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import styles from "./App.module.css";
-import { Header, Courses } from "./components";
-import { mockedCoursesList, mockedAuthorsList } from "./constants";
 
 // Module 1:
 // * use mockedAuthorsList and mockedCoursesList mocked data
@@ -12,7 +10,7 @@ import { mockedCoursesList, mockedAuthorsList } from "./constants";
 // Module 2:
 // * use mockedAuthorsList and mockedCoursesList mocked data
 // * remove useState for selected courseId
-// * use hook useState for storing list of courses and authors
+// * use hook useState for storing list of courses and authors 
 // * import Routes and Route from 'react-router-dom'
 // * Add Routes to the container div (do not include Header to the Routes since header will not be changed with pages)
 // ** TASK DESCRIPTION ** - https://ebook.learn.epam.com/react-fundamentals/docs/module-2/home-task/components#add-the-router-to-the-app-component
@@ -33,24 +31,11 @@ import { mockedCoursesList, mockedAuthorsList } from "./constants";
 
 function App() {
   // write your code here
-  const [setShowCourseId] = useState(null);
-
-  const handleShowCourse = (courseId) => {
-    setShowCourseId(courseId);
-  };
 
   return (
     <div className={styles.wrapper}>
       {/* place Header component */}
-      <Header />
-      <div className={styles.container}>
-        {/* place other components */}
-        <Courses
-          coursesList={mockedCoursesList}
-          authorsList={mockedAuthorsList}
-          handleShowCourse={handleShowCourse}
-        />
-      </div>
+      <div className={styles.container}>{/* place other components */}</div>
     </div>
   );
 }

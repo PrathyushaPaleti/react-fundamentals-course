@@ -11,14 +11,7 @@
 .userContainer {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	width: 100%;
 }
-.loginButton{
-	display: flex;
-	gap: 1rem;
-}
-
 
 .userName {
 	margin-right: 50px;

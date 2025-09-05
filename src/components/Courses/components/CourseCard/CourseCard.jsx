@@ -43,34 +43,28 @@ import deleteIcon from "../../../../assets/deleteButtonIcon.svg";
 import editIcon from "../../../../assets/editButtonIcon.svg";
 
 import styles from "./styles.module.css";
-import { Button } from "../../../../common/Button";
 
 export const CourseCard = ({ course, handleShowCourse, authorsList }) => {
   // write your code here
-  const getAuthorNames = (authorIds) =>
-    authorIds
-      .map((id) => authorsList.find((auth) => auth.id === id)?.name)
-      .filter(Boolean)
-      .join(", ");
 
   return (
     <div className={styles.cardContainer} data-testid="courseCard">
       <div className={styles.cardText}>
-        <h2>{course.title}</h2>
-        <p>{course.description}</p>
+        <h2>Title</h2>
+        <p>Description</p>
       </div>
       <div className={styles.cardDetails}>
         <p>
           <b>Authors: </b>
-          {getAuthorNames(course.authors)}
+          authors list
         </p>
         <p>
           <b>Duration:</b>
-          <span>{getCourseDuration(course.duration)}</span>
+          <span>duration</span>
         </p>
         <p>
           <b>Created: </b>
-          <span>{formatCreationDate(course.creationDate)}</span>
+          <span>date</span>
         </p>
         <div className={styles.buttonsContainer}>
           {/* 
@@ -80,14 +74,6 @@ export const CourseCard = ({ course, handleShowCourse, authorsList }) => {
 				reuse Button component wrapped with Link from react-router with editButtonIcon from 'src/assets' for 'Update' button with
 						data-testid="updateCourse" 
 			*/}
-          <Button
-            buttonText="Show course"
-            handleClick={() => {
-              handleShowCourse();
-            }}
-          />
-          <Button buttonText={<img src={deleteIcon} alt="delete Icon" />} />
-          <Button buttonText={<img src={editIcon} alt="edit Icon" />} />
         </div>
       </div>
     </div>

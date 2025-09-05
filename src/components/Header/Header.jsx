@@ -1,6 +1,4 @@
 import React from "react";
-import { Logo } from "./components/Logo/Logo";
-import { Button } from "../../common/Button/Button";
 
 import styles from "./styles.module.css";
 
@@ -36,18 +34,12 @@ import styles from "./styles.module.css";
 export const Header = () => {
   // write your code here
 
-  const handleClick = () => {
-    console.log("Button Clicked!");
-  };
-
   return (
     <div className={styles.headerContainer}>
+      // use Logo component
       <div className={styles.userContainer}>
-        <Logo />
-        <div className={styles.loginButton}>
-          <p className={styles.userName}>Harry Potter</p>
-          <Button buttonText="Logout" handleClick={handleClick} />
-        </div>
+        <p className={styles.userName}>Harry Potter</p>
+        // reuse Button component for 'Login / Logout' button
       </div>
     </div>
   );

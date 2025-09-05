@@ -1,10 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 
 import styles from "./styles.module.css";
-import { CourseCard } from "./components/CourseCard";
-import { CourseInfo } from "../CourseInfo";
-import { Button } from "../../common/Button";
-//import { EmptyCourseList } from "../../common/EmptyCourseList";
 
 // Module 1:
 // * render list of components using 'CourseCard' component for each course
@@ -36,52 +32,18 @@ import { Button } from "../../common/Button";
 //   ** Courses should display amount of CourseCard equal length of courses array.
 //   ** CourseForm should be shown after a click on the "Add new course" button.
 
-export const Courses = ({ coursesList, authorsList }) => {
-  const [selectedCourseId, setSelectedCourseId] = useState(null);
-
+export const Courses = ({ coursesList, authorsList, handleShowCourse }) => {
   // write your code here
-  const handleShowCourse = (courseId) => {
-    setSelectedCourseId(courseId); // Set the selected course ID
-  };
-
-  const handleBack = () => {
-    setSelectedCourseId(null); // Reset the selected course to null
-  };
-
-  if (selectedCourseId !== null) {
-    return (
-      <CourseInfo
-        coursesList={coursesList} // Full list of courses for looking up the selected course
-        authorsList={authorsList} // Full list of authors for mapping author names
-        onBack={handleBack} // Prop passed to handle the "BACK" button functionality
-        showCourseId={selectedCourseId} // ID of the course to show details for
-      />
-    );
-  }
 
   // for EmptyCourseList component container use data-testid="emptyContainer" attribute
   // for button in EmptyCourseList component add data-testid="addCourse" attribute
 
   return (
     <>
-      {coursesList.length > 0 ? (
-        <>
-          <div className={styles.panel}>
-            <Button buttonText="ADD NEW COURSE" />
-          </div>
-          <div className={styles.courseList}>
-            {coursesList.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                authorsList={authorsList}
-                handleShowCourse={() => handleShowCourse(course.id)}
-              />
-            ))}
-          </div>
-        </>
-      ) : // <EmptyCourseList data-testid="emptyContainer" />
-      null}
+      <div className={styles.panel}>
+        // reuse Button component for 'ADD NEW COURSE' button
+      </div>
+      // use '.map' array method to render all courses. Use CourseCard component
     </>
   );
 };

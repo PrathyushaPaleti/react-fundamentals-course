@@ -27,7 +27,6 @@ import React from "react";
 import { formatCreationDate, getCourseDuration } from "../../helpers";
 
 import styles from "./styles.module.css";
-import { Button } from "../../common/Button";
 
 // props description
 // * 'coursesList' - list of all courses. You need it to get chosen course from the list
@@ -40,54 +39,36 @@ export const CourseInfo = ({
   showCourseId,
 }) => {
   // write your code here
-  const selectedCourse = coursesList.find(
-    (course) => course.id === showCourseId
-  );
-
-  const authorNames = selectedCourse.authors.map(
-    (authorId) => authorsList.find((author) => author.id === authorId)?.name
-  );
 
   return (
     <div className={styles.container} data-testid="courseInfo">
-      <h1>{selectedCourse.title}</h1>
+      <h1>Course title</h1>
       <div className={styles.courseInfo}>
-        <p className={styles.description}>{selectedCourse.description}</p>
+        <p className={styles.description}>Course description</p>
         <div>
           <p>
             <b>ID: </b>
-            {selectedCourse.id}
+            id
           </p>
           <p>
             <b>Duration: </b>
-            {getCourseDuration(selectedCourse.duration)}
+            duration (use getCourseDuration)
           </p>
           <p>
             <b>Created: </b>
-            {formatCreationDate(selectedCourse.creationDate)}
+            creation date (use formatCreationDate)
           </p>
           <div>
             <b>Authors</b>
             <ul className={styles.authorsList}>
-              {authorNames.map((name, index) => (
-                <li key={index}>{name}</li>
-              ))}
+              //use '.map' to render authors list with 'li' tag
             </ul>
           </div>
         </div>
       </div>
-      <div className={styles.backButtonContainer}>
-        <Button
-          handleClick={onBack}
-          buttonText="Back"
-          className={styles.backButton}
-        />
-      </div>
-      {/*
-          // Module 1: reuse Button component for 'onBack' functionality // Module
+      // Module 1: reuse Button component for 'onBack' functionality // Module
       2: use 'react-router-dom' 'Link' component for button 'Back' and remove
       'onBack' prop
-      */}
     </div>
   );
 };
