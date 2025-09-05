@@ -1,25 +1,12 @@
-.headerContainer {
-	display: flex;
-	justify-content: space-between;
+.root {
+  display: flex;
   align-items: center;
-  background-color: #fff;
-  padding: 15px 30px;
-	margin: 0 auto;
-	box-shadow: 1px 1px 4px 0px rgba(0, 0, 0, 0.15);
-}
+  justify-content: center;
+  height: 60px;
+  background-color: aliceblue;
+  font-size: 24px;
 
-.userContainer {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	width: 100%;
-}
-.loginButton{
-	display: flex;
-	gap: 1rem;
-}
-
-
-.userName {
-	margin-right: 50px;
+  > a {
+    margin: 0 10px;
+  }
 }

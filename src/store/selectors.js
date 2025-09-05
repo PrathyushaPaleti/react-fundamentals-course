@@ -1,8 +1,4 @@
-// Module 3:
-// * create selectors
+export const getTodosSelector = (state) => state.todos.items;
+export const getIsLoadedSelector = (state) => state.todos.isLoaded;
 
-export const getCoursesSelector = (state) => state.courses;
-export const getAuthorsSelector = (state) => state.authors;
-export const getUserNameSelector = (state) => state.user.name;
-export const getUserRoleSelector = (state) => state.user.role;
-export const getUserTokenSelector = (state) => state.user.token;
+export const getTokenSelector = (state) => state.user.token;
